@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1030">
+<title>坏心情，全走开 · For Summer</title>
+<style>
+  :root{
+    --night:#0a0d24;
+    --indigo:#1b1f45;
+    --plum:#3a2a5e;
+    --amber:#f7c948;
+    --rose:#e8738f;
+    --cream:#f6efe2;
+    --cream-dim:rgba(246,239,226,.72);
+    --glass:rgba(20,18,48,.52);
+    --line:rgba(247,201,72,.28);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    min-height:100dvh;
+    background:var(--night);
+    color:var(--cream);
+    font-family:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  /* ---------- 场景 ---------- */
+  .scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .sky{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(90% 60% at 50% 108%, rgba(247,201,72,.28) 0%, rgba(247,201,72,0) 62%),
+      radial-gradient(70% 50% at 18% 12%, rgba(110,86,190,.32) 0%, rgba(110,86,190,0) 70%),
+      linear-gradient(180deg,#080b20 0%,#131740 34%,#241d4d 58%,#43295a 80%,#5d3348 100%);
+  }
+  .stars{position:absolute;inset:0}
+  .star{
+    position:absolute;border-radius:50%;background:#fff;
+    animation:twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.18;transform:scale(.8)}
+    50%{opacity:.95;transform:scale(1.15)}
+  }
+  .skyline{position:absolute;left:0;right:0;bottom:0;height:34vh;display:block;width:100%}
+  .lamp{position:absolute;left:7%;bottom:12vh;width:1px;height:44vh}
+  .lamp-pole{
+    position:absolute;left:-1.5px;bottom:0;width:3px;height:100%;
+    background:linear-gradient(180deg,#141227 0%,#2a2440 100%);
+  }
+  .lamp-head{
+    position:absolute;left:-7px;top:-8px;width:14px;height:14px;border-radius:50% 50% 45% 45%;
+    background:linear-gradient(180deg,#3a3352,#1b1730);
+    box-shadow:0 0 0 2px rgba(20,18,40,.9);
+  }
+  .lamp-bulb{
+    position:absolute;left:-4px;top:2px;width:8px;height:8px;border-radius:50%;
+    background:#6b5f3a;transition:background .6s ease,box-shadow .6s ease;
+  }
+  body.lit .lamp-bulb{background:#ffe9a3;box-shadow:0 0 18px 8px rgba(247,201,72,.85)}
+  .lamp-glow{
+    position:absolute;left:0;top:6px;width:340px;height:340px;transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(247,201,72,.5) 0%,rgba(247,201,72,.16) 38%,rgba(247,201,72,0) 68%);
+    opacity:.12;transition:opacity 1.2s ease;filter:blur(2px);
+  }
+  body.lit .lamp-glow{opacity:1}
+  .lamp-cone{
+    position:absolute;left:0;top:10px;width:260px;height:46vh;transform:translateX(-50%);
+    background:linear-gradient(180deg,rgba(247,201,72,.22),rgba(247,201,72,0) 82%);
+    clip-path:polygon(50% 0%,96% 100%,4% 100%);
+    opacity:.15;transition:opacity 1.2s ease;filter:blur(6px);
+  }
+  body.lit .lamp-cone{opacity:.85}
+  .bench{position:absolute;left:6.5%;bottom:11.4vh;width:120px;height:34px;opacity:.9}
+  .bench .seat{position:absolute;left:0;bottom:14px;width:120px;height:6px;border-radius:2px;
+    background:linear-gradient(180deg,#2b2540,#141127)}
+  .bench .back{position:absolute;left:2px;bottom:26px;width:116px;height:5px;border-radius:2px;
+    background:linear-gradient(180deg,#332b4b,#141127)}
+  .bench .leg{position:absolute;bottom:0;width:4px;height:16px;background:#141127;border-radius:2px}
+  .bench .leg.l{left:10px}.bench .leg.r{right:10px}
+  .notes{position:absolute;inset:0}
+  .note{
+    position:absolute;color:rgba(247,201,72,.55);font-size:18px;
+    animation:drift linear infinite;
+  }
+  @keyframes drift{
+    0%{transform:translateY(0) rotate(0);opacity:0}
+    12%{opacity:.8}
+    100%{transform:translateY(-70vh) rotate(28deg);opacity:0}
+  }
+  /* ---------- 内容 ---------- */
+  .wrap{
+    position:relative;z-index:1;max-width:560px;margin:0 auto;
+    padding:26px 22px 40px;
+    padding-top:calc(26px + env(safe-area-inset-top, 0px));
+  }
+  .screen{display:none}
+  .screen.active{display:block;animation:fade .45s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .kicker{
+    margin:0 0 22px;font-size:10px;letter-spacing:.32em;text-transform:uppercase;
+    color:rgba(247,201,72,.7);
+  }
+  h1{
+    margin:0;font-weight:400;font-size:clamp(40px,12.5vw,58px);line-height:1.18;letter-spacing:.02em;
+  }
+  h1 .gold{
+    background:linear-gradient(92deg,#ffe9a3,#f7c948 45%,#e8738f);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+  .to{
+    margin:20px 0 0;font-size:12px;letter-spacing:.24em;color:rgba(247,201,72,.92);
+  }
+  .lede{margin:14px 0 30px;font-size:15px;line-height:2;color:var(--cream-dim)}
+  .cta{
+    display:block;width:100%;padding:19px 24px;
+    font-size:16.5px;letter-spacing:.14em;color:#241a08;
+    background:linear-gradient(96deg,#ffe9a3,#f7c948 60%,#f0a54b);
+    border-radius:2px;
+    box-shadow:0 10px 34px rgba(247,201,72,.28),inset 0 1px 0 rgba(255,255,255,.6);
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .cta:active{transform:scale(.98);box-shadow:0 4px 18px rgba(247,201,72,.24)}
+  .lyric{
+    margin:18px 0 0;font-size:13px;line-height:1.9;color:rgba(246,239,226,.5);
+    font-style:italic;letter-spacing:.02em;min-height:3.6em;
+  }
+  .section-t{
+    margin:54px 0 16px;font-size:11px;letter-spacing:.3em;color:rgba(246,239,226,.45);
+  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tool{
+    position:relative;text-align:left;padding:18px 16px 16px;
+    background:var(--glass);border:1px solid rgba(246,239,226,.1);
+    border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    transition:transform .18s ease,border-color .3s ease,background .3s ease;
+  }
+  .tool:active{transform:scale(.97);border-color:var(--line)}
+  .tool .ico{display:block;font-size:22px;margin-bottom:10px;line-height:1}
+  .tool .t{display:block;font-size:15px;letter-spacing:.04em}
+  .tool .d{display:block;margin-top:6px;font-size:11px;color:rgba(246,239,226,.45);line-height:1.6}
+  .quote{
+    margin:56px 0 0;padding:26px 22px;border-left:2px solid var(--line);
+    background:linear-gradient(90deg,rgba(247,201,72,.06),transparent);
+  }
+  .quote .en{font-style:italic;font-size:15px;line-height:1.9;color:rgba(246,239,226,.85)}
+  .quote .zh{margin:12px 0 0;font-size:13px;line-height:1.9;color:rgba(246,239,226,.5)}
+  .foot{
+    margin:46px 0 0;text-align:center;font-size:10.5px;letter-spacing:.2em;
+    color:rgba(246,239,226,.28);line-height:2;
+  }
+  /* ---------- 子页 ---------- */
+  .bar{display:flex;align-items:center;gap:14px;margin-bottom:34px}
+  .back{
+    padding:8px 14px;font-size:12.5px;letter-spacing:.08em;
+    border:1px solid rgba(246,239,226,.18);border-radius:999px;color:var(--cream-dim);
+  }
+  .back:active{background:rgba(246,239,226,.08)}
+  .bar-t{font-size:11px;letter-spacing:.26em;color:rgba(247,201,72,.7)}
+  .h2{margin:0 0 10px;font-size:26px;font-weight:400;letter-spacing:.04em;line-height:1.4}
+  .p{margin:0 0 26px;font-size:14px;line-height:2;color:var(--cream-dim)}
+  /* 呼吸 */
+  .breath-stage{display:grid;place-items:center;height:46vh;min-height:280px}
+  .orb{
+    display:grid;place-items:center;width:184px;height:184px;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,rgba(247,201,72,.34),rgba(247,201,72,.06) 62%,transparent 72%);
+    border:1px solid rgba(247,201,72,.4);
+    box-shadow:0 0 60px rgba(247,201,72,.16),inset 0 0 40px rgba(247,201,72,.08);
+    transition:transform .5s ease;
+    text-align:center;
+  }
+  .orb .bn{display:block;font-size:15px;letter-spacing:.22em;color:rgba(246,239,226,.9)}
+  .orb .bc{display:block;margin-top:8px;font-size:38px;line-height:1;color:#ffe9a3;font-variant-numeric:tabular-nums}
+  .hint{margin:26px 0 0;text-align:center;font-size:12px;letter-spacing:.06em;color:rgba(246,239,226,.42)}
+  .dots{display:flex;justify-content:center;gap:9px;margin:22px 0 0}
+  .dot{width:6px;height:6px;border-radius:50%;background:rgba(246,239,226,.18);transition:background .4s ease,box-shadow .4s ease}
+  .dot.on{background:var(--amber);box-shadow:0 0 10px rgba(247,201,72,.8)}
+  .msg{margin:22px 0 0;text-align:center;font-size:13.5px;line-height:1.9;color:#ffe9a3;min-height:2em}
+  .btn-line{
+    display:block;width:100%;margin-top:26px;padding:17px;font-size:15px;letter-spacing:.14em;
+    color:var(--cream);border:1px solid rgba(247,201,72,.45);border-radius:2px;
+    background:rgba(247,201,72,.08);transition:background .25s ease;
+  }
+  .btn-line:active{background:rgba(247,201,72,.2)}
+  /* 泡泡 */
+  .field{
+    position:relative;height:50vh;min-height:300px;overflow:hidden;border-radius:16px;
+    background:rgba(10,13,36,.35);border:1px solid rgba(246,239,226,.08);
+  }
+  .bubble{
+    position:absolute;bottom:-110px;display:grid;place-items:center;border-radius:50%;
+    color:rgba(255,255,255,.94);font-size:12px;letter-spacing:.04em;
+    box-shadow:inset -6px -8px 16px rgba(255,255,255,.3),0 6px 22px rgba(247,201,72,.28);
+    animation:rise linear forwards;will-change:transform;
+  }
+  @keyframes rise{
+    from{transform:translateY(0)}
+    to{transform:translateY(calc(-50vh - 240px))}
+  }
+  .count{margin:18px 0 0;text-align:center;font-size:12px;letter-spacing:.1em;color:rgba(246,239,226,.5)}
+  .count b{color:#ffe9a3;font-weight:400;font-size:16px}
+  /* 写信 */
+  textarea{
+    display:block;width:100%;min-height:168px;padding:18px;resize:none;
+    font-family:inherit;font-size:15px;line-height:1.9;color:var(--cream);
+    background:rgba(10,13,36,.5);border:1px solid rgba(246,239,226,.12);border-radius:12px;
+    outline:none;
+  }
+  textarea::placeholder{color:rgba(246,239,226,.28)}
+  textarea:focus{border-color:rgba(247,201,72,.5)}
+  .paper{
+    position:fixed;left:50%;top:44%;z-index:80;max-width:250px;
+    padding:18px 20px;font-size:13px;line-height:1.8;color:#2a2116;
+    background:linear-gradient(180deg,#fff9e8,#f2e6c9);
+    border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.5);
+    transform:translate(-50%,-50%);pointer-events:none;
+  }
+  /* 好话 */
+  .wordcard{
+    position:relative;margin:6vh 0 0;padding:38px 26px;min-height:210px;
+    display:grid;place-items:center;text-align:center;
+    background:rgba(20,18,48,.55);border:1px solid rgba(247,201,72,.25);border-radius:16px;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .wordcard p{margin:0;font-size:19px;line-height:2;letter-spacing:.03em;color:#fdf6e6}
+  .wordcard .q{margin-top:14px;font-size:10px;letter-spacing:.28em;color:rgba(247,201,72,.55)}
+  /* 音乐键 */
+  .sound{
+    position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 14px);z-index:70;
+    width:42px;height:42px;border-radius:50%;font-size:16px;
+    border:1px solid rgba(246,239,226,.16);background:rgba(10,13,36,.5);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    color:rgba(246,239,226,.5);
+  }
+  .sound.on{color:#ffe9a3;border-color:rgba(247,201,72,.5);box-shadow:0 0 20px rgba(247,201,72,.3)}
+  /* 特效层 */
+  .fx{position:fixed;inset:0;z-index:75;pointer-events:none;overflow:hidden}
+  .spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none}
+  .heart{position:fixed;bottom:10vh;font-size:20px;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){
+    .star,.note{animation:none}
+    .screen.active{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <div class="sky"></div>
+  <div class="stars" id="stars"></div>
+  <div class="notes" id="notes"></div>
+  <svg class="skyline" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="bld" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0b0e24"/>
+        <stop offset="100%" stop-color="#05060f"/>
+      </linearGradient>
+    </defs>
+    <g fill="url(#bld)">
+      <rect x="0" y="120" width="34" height="80"/>
+      <rect x="36" y="96" width="26" height="104"/>
+      <rect x="64" y="132" width="18" height="68"/>
+      <rect x="84" y="108" width="30" height="92"/>
+      <rect x="118" y="140" width="22" height="60"/>
+      <rect x="142" y="118" width="18" height="82"/>
+      <rect x="162" y="150" width="30" height="50"/>
+      <rect x="196" y="104" width="16" height="96"/>
+      <rect x="214" y="126" width="34" height="74"/>
+      <rect x="250" y="142" width="22" height="58"/>
+      <rect x="274" y="112" width="28" height="88"/>
+      <rect x="304" y="134" width="20" height="66"/>
+      <rect x="326" y="100" width="26" height="100"/>
+      <rect x="354" y="128" width="46" height="72"/>
+      <rect x="150" y="60" width="2" height="70"/>
+      <rect x="330" y="52" width="2" height="60"/>
+      <rect x="200" y="72" width="1.6" height="46"/>
+    </g>
+    <g fill="#f7c948" opacity=".5" id="windows"></g>
+  </svg>
+  <div class="lamp">
+    <div class="lamp-glow"></div>
+    <div class="lamp-cone"></div>
+    <div class="lamp-pole"></div>
+    <div class="lamp-head"></div>
+    <div class="lamp-bulb"></div>
+  </div>
+  <div class="bench">
+    <div class="seat"></div>
+    <div class="back"></div>
+    <div class="leg l"></div>
+    <div class="leg r"></div>
+  </div>
+</div>
+
+<button class="sound" id="soundBtn" aria-label="开关音乐">♪</button>
+
+<main class="wrap">
+  <!-- 首页 -->
+  <section class="screen active" id="screen-home">
+    <p class="kicker">A Little Night Light For Summer</p>
+    <h1>坏心情<br><span class="gold">全走开</span></h1>
+    <p class="to">给 Summer 的一盏小灯</p>
+    <p class="lede">
+      城市这么大，灯这么多，<br>
+      总有一盏，是为你亮的。<br>
+      Summer，今晚不走远，就在这儿待一会儿。
+    </p>
+    <button class="cta" id="lightBtn">点亮这盏灯</button>
+    <p class="lyric" id="heroLyric">City of stars, are you shining just for me?</p>
+
+    <p class="section-t">四件小事</p>
+    <div class="grid">
+      <button class="tool" data-go="screen-breath">
+        <span class="ico">🕯</span>
+        <span class="t">深呼吸</span>
+        <span class="d">吸气 4 秒 · 停 4 秒 · 呼 6 秒</span>
+      </button>
+      <button class="tool" data-go="screen-bubbles">
+        <span class="ico">🌙</span>
+        <span class="t">戳破坏心情</span>
+        <span class="d">戳一下，就少一点</span>
+      </button>
+      <button class="tool" data-go="screen-write">
+        <span class="ico">✉️</span>
+        <span class="t">写下来扔掉</span>
+        <span class="d">没人会看到，写完就飞走</span>
+      </button>
+      <button class="tool" data-go="screen-words">
+        <span class="ico">🎷</span>
+        <span class="t">要一句好话</span>
+        <span class="d">这里有一句，是给你的</span>
+      </button>
+    </div>
+
+    <div class="quote">
+      <p class="en">Here's to the fools who dream,<br>crazy as they may seem.</p>
+      <p class="zh">敬每一个做梦的人，哪怕他们看起来有点傻。<br>—— 《爱乐之城》</p>
+    </div>
+
+    <p class="foot">
+      夜色会过去 · 音乐还在<br>
+      给 Summer · 献给每一个正在难过的人
+    </p>
+  </section>
+
+  <!-- 呼吸 -->
+  <section class="screen" id="screen-breath">
+    <div class="bar"><button class="back" data-go="screen-home">← 回去</button><span class="bar-t">深呼吸</span></div>
+    <h2 class="h2">跟着这盏灯，慢慢呼吸</h2>
+    <p class="p">吸进来的是星光，呼出去的是今天。</p>
+    <div class="breath-stage">
+      <div class="orb" id="orb">
+        <span class="bn" id="breathText">准备好了吗</span>
+        <span class="bc" id="breathCount"></span>
+      </div>
+    </div>
+    <p class="hint">吸气 4 秒 · 屏住 4 秒 · 呼气 6 秒，共四轮</p>
+    <div class="dots" id="dots">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+    <p class="msg" id="breathMsg"></p>
+    <button class="btn-line" id="breathBtn">开始</button>
+  </section>
+
+  <!-- 泡泡 -->
+  <section class="screen" id="screen-bubbles">
+    <div class="bar"><button class="back" data-go="screen-home">← 回去</button><span class="bar-t">戳破坏心情</span></div>
+    <h2 class="h2">坏心情像泡泡</h2>
+    <p class="p">它们飘上来，你就戳一下。<br>不用讲道理，戳破就好。</p>
+    <div class="field" id="field"></div>
+    <p class="count">已经戳破 <b id="popScore">0</b> 个</p>
+  </section>
+
+  <!-- 写信 -->
+  <section class="screen" id="screen-write">
+    <div class="bar"><button class="back" data-go="screen-home">← 回去</button><span class="bar-t">写下来扔掉</span></div>
+    <h2 class="h2">把烦心事写下来</h2>
+    <p class="p">写给谁都可以，也可以不写给谁。<br>写完按一下，让它飞走。</p>
+    <textarea id="worryInput" maxlength="240" placeholder="今天最让你难受的那件事……"></textarea>
+    <button class="btn-line" id="throwBtn">扔 掉 它</button>
+    <p class="msg" id="throwMsg"></p>
+  </section>
+
+  <!-- 好话 -->
+  <section class="screen" id="screen-words">
+    <div class="bar"><button class="back" data-go="screen-home">← 回去</button><span class="bar-t">给你一句好话</span></div>
+    <h2 class="h2">今晚想听哪一句</h2>
+    <p class="p">轻点卡片，换一句。</p>
+    <div class="wordcard" id="wordCard">
+      <div>
+        <p id="wordText">你不需要一直坚强，累了就歇会儿。</p>
+        <p class="q">CITY OF STARS</p>
+      </div>
+    </div>
+    <button class="btn-line" id="hugBtn">抱 抱 我</button>
+  </section>
+</main>
+
+<div class="fx" id="fx"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------------- 星星与音符 ---------------- */
+  var starsBox = $('stars');
+  for(var i = 0; i < 70; i++){
+    var s = document.createElement('span');
+    s.className = 'star';
+    var size = Math.random() * 1.8 + 0.9;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.top = (Math.random() * 62) + '%';
+    s.style.animationDelay = (Math.random() * 4) + 's';
+    s.style.animationDuration = (3 + Math.random() * 3) + 's';
+    starsBox.appendChild(s);
+  }
+
+  var notesBox = $('notes');
+  var noteChars = ['♪', '♫', '♩'];
+  for(var j = 0; j < 6; j++){
+    var n = document.createElement('span');
+    n.className = 'note';
+    n.textContent = noteChars[j % 3];
+    n.style.left = (6 + Math.random() * 86) + '%';
+    n.style.bottom = (8 + Math.random() * 26) + '%';
+    n.style.fontSize = (13 + Math.random() * 12) + 'px';
+    n.style.animationDuration = (16 + Math.random() * 14) + 's';
+    n.style.animationDelay = (Math.random() * 16) + 's';
+    notesBox.appendChild(n);
+  }
+
+  var winBox = $('windows');
+  if(winBox){
+    for(var w = 0; w < 26; w++){
+      var r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      r.setAttribute('x', (Math.random() * 392 + 4).toFixed(1));
+      r.setAttribute('y', (Math.random() * 120 + 70).toFixed(1));
+      r.setAttribute('width', '2');
+      r.setAttribute('height', '3');
+      r.setAttribute('opacity', (0.25 + Math.random() * 0.6).toFixed(2));
+      winBox.appendChild(r);
+    }
+  }
+
+  /* ---------------- 粒子 ---------------- */
+  var fx = $('fx');
+  function sparkBurst(x, y, count){
+    var colors = ['#ffe9a3', '#f7c948', '#e8738f', '#ffffff', '#b28dff'];
+    for(var i = 0; i < count; i++){
+      var p = document.createElement('span');
+      p.className = 'spark';
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      p.style.background = colors[i % colors.length];
+      fx.appendChild(p);
+      var ang = Math.random() * Math.PI * 2;
+      var dist = 50 + Math.random() * 130;
+      var dx = Math.cos(ang) * dist;
+      var dy = Math.sin(ang) * dist;
+      var anim = p.animate([
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+        { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.2)', opacity: 0 }
+      ], { duration: 600 + Math.random() * 500, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      anim.onfinish = (function(el){ return function(){ el.remove(); }; })(p);
+    }
+  }
+  function buzz(ms){
+    if(navigator.vibrate){ navigator.vibrate(ms); }
+  }
+
+  /* ---------------- 屏幕切换 ---------------- */
+  var current = 'screen-home';
+  var screens = document.querySelectorAll('.screen');
+
+  function go(id){
+    if(current === 'screen-breath'){ stopBreath(); }
+    if(current === 'screen-bubbles'){ stopBubbles(); }
+    for(var i = 0; i < screens.length; i++){
+      screens[i].classList.toggle('active', screens[i].id === id);
+    }
+    current = id;
+    window.scrollTo(0, 0);
+    if(id === 'screen-breath'){ resetBreath(); }
+    if(id === 'screen-bubbles'){ startBubbles(); }
+    if(id === 'screen-words'){ pickWord(true); }
+  }
+
+  document.addEventListener('click', function(e){
+    var el = e.target;
+    while(el && el !== document.body){
+      if(el.getAttribute && el.getAttribute('data-go')){
+        go(el.getAttribute('data-go'));
+        return;
+      }
+      el = el.parentNode;
+    }
+  });
+
+  /* ---------------- 点灯 ---------------- */
+  var lit = false;
+  var heroLines = [
+    'City of stars, are you shining just for me?',
+    'Summer，今晚这盏灯，只为你亮。',
+    'A bit of madness is key, to give us new colors to see.',
+    '致所有做梦的人，哪怕今晚有点难。',
+    'Someone in the crowd could be the one you need to know.'
+  ];
+  var lineIdx = 0;
+
+  $('lightBtn').addEventListener('click', function(){
+    lit = !lit;
+    document.body.classList.toggle('lit', lit);
+    this.textContent = lit ? '灯亮了，坐下歇会儿' : '点亮这盏灯';
+    var rect = this.getBoundingClientRect();
+    sparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 26);
+    buzz(16);
+    lineIdx = (lineIdx + 1) % heroLines.length;
+    $('heroLyric').textContent = heroLines[lineIdx];
+  });
+
+  /* ---------------- 呼吸 ---------------- */
+  var PHASES = [
+    { name: '吸气', sec: 4, scale: 1.34 },
+    { name: '屏住', sec: 4, scale: 1.34 },
+    { name: '呼气', sec: 6, scale: 1 }
+  ];
+  var ROUNDS = 4;
+
+  var orb = $('orb');
+  var bText = $('breathText');
+  var bCount = $('breathCount');
+  var bMsg = $('breathMsg');
+  var bBtn = $('breathBtn');
+  var dotEls = document.querySelectorAll('#dots .dot');
+
+  var bTimer = null;
+  var bRunning = false;
+  var bPaused = false;
+  var bIdx = 0;
+  var bRemain = 0;
+  var bRound = 0;
+
+  function paintDots(){
+    for(var i = 0; i < dotEls.length; i++){
+      dotEls[i].classList.toggle('on', i < bRound);
+    }
+  }
+
+  function resetBreath(){
+    stopBreath();
+    bRunning = false;
+    bPaused = false;
+    bRound = 0;
+    bIdx = 0;
+    orb.style.transition = 'transform .6s ease';
+    orb.style.transform = 'scale(1)';
+    bText.textContent = '准备好了吗';
+    bCount.textContent = '';
+    bMsg.textContent = '';
+    bBtn.textContent = '开始';
+    paintDots();
+  }
+
+  function nextPhase(){
+    var p = PHASES[bIdx];
+    bRemain = p.sec;
+    bText.textContent = p.name;
+    bCount.textContent = bRemain;
+    orb.style.transition = 'transform ' + p.sec + 's cubic-bezier(.4,0,.3,1)';
+    orb.style.transform = 'scale(' + p.scale + ')';
+  }
+
+  function tickBreath(){
+    bRemain--;
+    if(bRemain <= 0){
+      bIdx++;
+      if(bIdx >= PHASES.length){
+        bIdx = 0;
+        bRound++;
+        paintDots();
+        if(bRound >= ROUNDS){ finishBreath(); return; }
+      }
+      nextPhase();
+    } else {
+      bCount.textContent = bRemain;
+    }
+  }
+
+  function startBreath(){
+    stopBreath();
+    bRunning = true;
+    bPaused = false;
+    bIdx = 0;
+    bRound = 0;
+    bMsg.textContent = '';
+    bBtn.textContent = '停一下';
+    paintDots();
+    orb.style.transition = 'transform .6s ease';
+    orb.style.transform = 'scale(1)';
+    nextPhase();
+    bTimer = setInterval(tickBreath, 1000);
+  }
+
+  function stopBreath(){
+    if(bTimer){ clearInterval(bTimer); bTimer = null; }
+    bRunning = false;
+  }
+
+  function finishBreath(){
+    stopBreath();
+    bRunning = false;
+    bPaused = false;
+    orb.style.transition = 'transform 1s ease';
+    orb.style.transform = 'scale(1)';
+    bText.textContent = '结束了';
+    bCount.textContent = '';
+    bMsg.textContent = 'Summer，四轮做完了。肩膀是不是松了一点？';
+    bBtn.textContent = '再来一轮';
+    bRound = ROUNDS;
+    paintDots();
+  }
+
+  bBtn.addEventListener('click', function(){
+    if(bRunning){
+      stopBreath();
+      bPaused = true;
+      bBtn.textContent = '继续';
+      bText.textContent = '停一下';
+      bCount.textContent = '';
+    } else if(bPaused && bRound < ROUNDS){
+      bPaused = false;
+      bRunning = true;
+      bBtn.textContent = '停一下';
+      bText.textContent = PHASES[bIdx].name;
+      bCount.textContent = bRemain;
+      bTimer = setInterval(tickBreath, 1000);
+    } else {
+      startBreath();
+    }
+  });
+
+  /* ---------------- 泡泡 ---------------- */
+  var field = $('field');
+  var scoreEl = $('popScore');
+  var BAD = ['烦躁', '委屈', '焦虑', '生气', '难过', '内耗', '压力', '失眠', '想哭', '疲惫', '不甘心', '不开心'];
+  var bubTimer = null;
+  var bubActive = false;
+  var popCount = 0;
+
+  function spawnBubble(){
+    var b = document.createElement('div');
+    b.className = 'bubble';
+    var size = 60 + Math.random() * 40;
+    var hue = 200 + Math.random() * 140;
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.style.left = (4 + Math.random() * 76) + '%';
+    b.style.fontSize = (11 + size / 26) + 'px';
+    b.style.background = 'radial-gradient(circle at 34% 28%, hsla(' + hue + ',100%,88%,.95), hsl(' + hue + ',72%,62%) 58%, hsl(' + (hue + 18) + ',62%,48%) 100%)';
+    b.style.animationDuration = (8 + Math.random() * 5) + 's';
+    b.textContent = BAD[Math.floor(Math.random() * BAD.length)];
+    field.appendChild(b);
+
+    b.addEventListener('animationend', function(){
+      if(b.parentNode){ b.parentNode.removeChild(b); }
+    });
+    b.addEventListener('click', function(){ popBubble(b); });
+  }
+
+  function popBubble(b){
+    if(b.getAttribute('data-pop')){ return; }
+    b.setAttribute('data-pop', '1');
+    popCount++;
+    scoreEl.textContent = popCount;
+    var r = b.getBoundingClientRect();
+    sparkBurst(r.left + r.width / 2, r.top + r.height / 2, 10);
+    buzz(12);
+    b.style.pointerEvents = 'none';
+    var anim = b.animate([
+      { transform: 'scale(1)', opacity: 1 },
+      { transform: 'scale(1.55)', opacity: 0 }
+    ], { duration: 240, easing: 'ease-out' });
+    anim.onfinish = function(){
+      if(b.parentNode){ b.parentNode.removeChild(b); }
+    };
+  }
+
+  function startBubbles(){
+    bubActive = true;
+    popCount = 0;
+    scoreEl.textContent = '0';
+    field.innerHTML = '';
+    for(var i = 0; i < 5; i++){
+      (function(k){ setTimeout(function(){ if(bubActive){ spawnBubble(); } }, k * 260); })(i);
+    }
+    bubTimer = setInterval(function(){
+      if(!bubActive){ return; }
+      if(field.children.length < 7){ spawnBubble(); }
+    }, 800);
+  }
+
+  function stopBubbles(){
+    bubActive = false;
+    if(bubTimer){ clearInterval(bubTimer); bubTimer = null; }
+  }
+
+  /* ---------------- 写信 ---------------- */
+  var wInput = $('worryInput');
+  var throwMsg = $('throwMsg');
+  var throwing = false;
+
+  function flyAway(text){
+    var paper = document.createElement('div');
+    paper.className = 'paper';
+    paper.textContent = text.length > 48 ? text.slice(0, 48) + '……' : text;
+    document.body.appendChild(paper);
+
+    var anim = paper.animate([
+      { transform: 'translate(-50%,-50%) rotate(-2deg) scale(1)', opacity: 1 },
+      { transform: 'translate(calc(-50% + 30px), calc(-50% - 40px)) rotate(6deg) scale(.96)', opacity: 1, offset: .25 },
+      { transform: 'translate(calc(-50% + 150px), calc(-50% - 300px)) rotate(26deg) scale(.15)', opacity: 0 }
+    ], { duration: 1100, easing: 'cubic-bezier(.3,.1,.6,1)' });
+    anim.onfinish = function(){ if(paper.parentNode){ paper.parentNode.removeChild(paper); } };
+  }
+
+  $('throwBtn').addEventListener('click', function(){
+    if(throwing){ return; }
+    var txt = wInput.value.replace(/\s+/g, ' ').trim();
+    if(!txt){ txt = '那些说不出口的心事'; }
+    throwing = true;
+    flyAway(txt);
+    sparkBurst(window.innerWidth * 0.5, window.innerHeight * 0.44, 16);
+    buzz(18);
+    wInput.value = '';
+    throwMsg.textContent = '扔掉了。它不欠你一个解释。';
+    setTimeout(function(){ throwing = false; }, 1200);
+  });
+
+  /* ---------------- 好话 ---------------- */
+  var WORDS = [
+    'Summer，今天辛苦你了，早点睡。',
+    'Summer，你笑起来最好看，别把它弄丢了。',
+    '你不需要一直坚强，累了就歇会儿。',
+    '今天已经够难了，你还能撑到现在，挺厉害的。',
+    '心情不好不是你的错，它只是路过。',
+    '想哭就哭，眼睛也需要下雨。',
+    '有些事解决不了，可以先放着，天不会塌。',
+    '你值得被好好对待，包括被你自己。',
+    '慢慢来，你又不是在赶火车。',
+    '现在很难，不代表一直难。',
+    '你不需要向任何人证明你的难过。',
+    '深呼吸，这一口气里没有烦恼。',
+    '你身上有很多让人喜欢的地方，只是你今天忘了。',
+    '天黑了会亮，心情坏了也会好。',
+    '难受的时候先照顾身体：喝口水，吃点东西。',
+    '你不是麻烦，你只是累了。',
+    '别人怎么看你，没有你怎么看自己重要。',
+    '你可以拒绝，可以生气，可以不懂事。',
+    '今天做不完的事，明天还在，不着急。',
+    '允许自己搞砸一次，天塌不下来。',
+    '你已经很努力了，真的。',
+    '难过的时候，不用笑给谁看。',
+    '你不需要为别人的情绪负责。',
+    '现在这一刻，你安全、你被在乎、你足够好。',
+    '有人在惦记你，可能没说出来。',
+    '睡一觉，明天再说。',
+    '你熬过的那些坎，都算数。',
+    '心情像天气，坏天气也会过去。',
+    '你可以慢一点，没有人催你。',
+    '抱抱你，抱很久。',
+    '你现在的感受是真实的，但不一定是全部。',
+    '不用马上好起来，慢慢来就好。',
+    '你很好，只是今天有点难。',
+    '世界很吵，你可以关掉一会儿。',
+    '你不需要一直懂事。',
+    '委屈就说出来，别咽下去。',
+    '今天的你，已经尽力了。',
+    '你值得一杯热饮，和一个长长的拥抱。',
+    'Here\u2019s to the ones who dream. 敬做梦的人。',
+    'City of stars, are you shining just for me?'
+  ];
+
+  var wordText = $('wordText');
+  var wordIdx = 0;
+
+  function pickWord(animate){
+    var n = wordIdx;
+    while(n === wordIdx && WORDS.length > 1){
+      n = Math.floor(Math.random() * WORDS.length);
+    }
+    wordIdx = n;
+    if(animate){
+      var anim = wordText.animate([
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'none' }
+      ], { duration: 420, easing: 'ease-out' });
+      wordText.textContent = WORDS[wordIdx];
+      anim.onfinish = function(){ wordText.style.opacity = 1; };
+    } else {
+      wordText.textContent = WORDS[wordIdx];
+    }
+  }
+
+  $('wordCard').addEventListener('click', function(){ pickWord(true); });
+
+  $('hugBtn').addEventListener('click', function(){
+    var emojis = ['🤍', '💛', '🎵', '✨', '🌙'];
+    for(var i = 0; i < 9; i++){
+      (function(k){
+        setTimeout(function(){
+          var h = document.createElement('span');
+          h.className = 'heart';
+          h.textContent = emojis[k % emojis.length];
+          h.style.left = (12 + Math.random() * 76) + '%';
+          h.style.fontSize = (15 + Math.random() * 16) + 'px';
+          fx.appendChild(h);
+          var anim = h.animate([
+            { transform: 'translateY(0) scale(.6)', opacity: 0 },
+            { transform: 'translateY(-18vh) scale(1)', opacity: 1, offset: .3 },
+            { transform: 'translateY(-46vh) scale(.9)', opacity: 0 }
+          ], { duration: 2400, easing: 'ease-out' });
+          anim.onfinish = function(){ h.remove(); };
+        }, k * 110);
+      })(i);
+    }
+    buzz([12, 40, 12]);
+  });
+
+  /* ---------------- 音乐 ---------------- */
+  var actx = null;
+  var musicOn = false;
+  var musicTimer = null;
+  var soundBtn = $('soundBtn');
+
+  var CHORDS = [
+    [220.00, 261.63, 329.63],
+    [174.61, 220.00, 261.63, 329.63],
+    [261.63, 329.63, 392.00, 493.88],
+    [196.00, 246.94, 293.66]
+  ];
+
+  function tone(freq, at, dur){
+    var o = actx.createOscillator();
+    var g = actx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.05, at + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g);
+    g.connect(actx.destination);
+    o.start(at);
+    o.stop(at + dur + 0.1);
+  }
+
+  var step = 0;
+  function schedule(){
+    var now = actx.currentTime + 0.15;
+    var chord = CHORDS[step % CHORDS.length];
+    for(var i = 0; i < chord.length; i++){
+      tone(chord[i], now + i * 1.05, 3.4);
+      tone(chord[i] * 2, now + i * 1.05 + 0.52, 2.2);
+    }
+    step++;
+  }
+
+  soundBtn.addEventListener('click', function(){
+    if(!actx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC){ return; }
+      actx = new AC();
+    }
+    if(actx.state === 'suspended'){ actx.resume(); }
+    musicOn = !musicOn;
+    soundBtn.classList.toggle('on', musicOn);
+    soundBtn.textContent = musicOn ? '♫' : '♪';
+    if(musicOn){
+      schedule();
+      musicTimer = setInterval(schedule, 4200);
+    } else {
+      if(musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+    }
+  });
+
+  /* ---------------- 初始 ---------------- */
+  resetBreath();
+  paintDots();
+})();
+</script>
+</body>
+</html>
